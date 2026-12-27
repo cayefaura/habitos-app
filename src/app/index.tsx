@@ -5,7 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Texto } from '../componentes/Texto';
 import { TarjetaHabito } from '../componentes/TarjetaHabito';
 import { useDatos } from '../datos/almacen';
-import { resumir } from '../logic/calendario';
 import { fechaLarga } from '../logic/fechas';
 import { mensajeDelDia } from '../logic/mensajes';
 import { PLANTILLAS } from '../logic/plantillas';
@@ -14,7 +13,6 @@ import { colores } from '../tema';
 export default function Hoy() {
   const { cargado, hoy, habitos, registros, setValor } = useDatos();
   const router = useRouter();
-  const niveles = habitos.map((h) => resumir(h, registros[h.id] ?? {}, hoy).nivelActual);
 
   const nuevo = (plantilla?: string) => router.push({ pathname: '/editar', params: plantilla ? { plantilla } : {} });
 
@@ -64,7 +62,7 @@ export default function Hoy() {
         {habitos.length > 0 && (
           <View style={{ backgroundColor: colores.almendra, borderRadius: 20, padding: 18, gap: 6 }}>
             <Texto variante="negrita" style={{ color: colores.acento, fontSize: 12, letterSpacing: 1 }}>MENSAJE DE HOY</Texto>
-            <Texto style={{ fontSize: 16, lineHeight: 24 }}>{mensajeDelDia(niveles)}</Texto>
+            <Texto style={{ fontSize: 16, lineHeight: 24 }}>{mensajeDelDia(habitos, registros, hoy)}</Texto>
           </View>
         )}
       </ScrollView>
