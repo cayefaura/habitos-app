@@ -25,6 +25,10 @@ export const bd = (): Promise<SQLite.SQLiteDatabase> => {
           meta INTEGER NOT NULL,
           PRIMARY KEY (habito_id, desde)
         );
+        CREATE TABLE IF NOT EXISTS ajustes (
+          clave TEXT PRIMARY KEY NOT NULL,
+          valor TEXT NOT NULL
+        );
         CREATE TABLE IF NOT EXISTS registros (
           habito_id TEXT NOT NULL,
           fecha TEXT NOT NULL,

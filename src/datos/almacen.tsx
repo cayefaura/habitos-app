@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import { hoyISO } from '../logic/fechas';
 import { Habito, Periodo, TipoHabito, metaVigente } from '../logic/habitos';
 import { bd } from './bd';
+import { cancelarRecordatorio } from './recordatorio';
 
 export interface HabitoApp extends Habito {
   id: string;
@@ -34,6 +35,10 @@ interface Almacen {
   borrarValor: (habitoId: string, fecha: string) => Promise<void>;
   guardarHabito: (datos: DatosHabito) => Promise<void>;
   eliminarHabito: (id: string) => Promise<void>;
+  ajustes: Record<string, string>;
+  setAjuste: (clave: string, valor: string) => Promise<void>;
+  exportarDatos: () => Promise<string>;
+  borrarTodo: () => Promise<void>;
 }
 
 /** La primera meta de un hábito vale desde siempre, para poder registrar días anteriores. */
@@ -46,6 +51,7 @@ export function ProveedorDatos({ children }: { children: React.ReactNode }) {
   const [hoy, setHoy] = useState(hoyISO());
   const [habitos, setHabitos] = useState<HabitoApp[]>([]);
   const [registros, setRegistros] = useState<Registros>({});
+  const [ajustes, setAjustes] = useState<Record<string, string>>({});
 
   const cargar = useCallback(async () => {
     const db = await bd();
@@ -67,6 +73,8 @@ export function ProveedorDatos({ children }: { children: React.ReactNode }) {
     const r: Registros = {};
     for (const f of filasR) (r[f.habito_id] ??= {})[f.fecha] = f.valor;
     setRegistros(r);
+    const filasA = await db.getAllAsync<{ clave: string; valor: string }>('SELECT clave, valor FROM ajustes');
+    setAjustes(Object.fromEntries(filasA.map((a) => [a.clave, a.valor])));
     setCargado(true);
   }, []);
 
@@ -141,9 +149,36 @@ export function ProveedorDatos({ children }: { children: React.ReactNode }) {
     [cargar],
   );
 
+  const setAjuste = useCallback(async (clave: string, valor: string) => {
+    const db = await bd();
+    await db.runAsync('INSERT OR REPLACE INTO ajustes (clave, valor) VALUES (?, ?)', clave, valor);
+    setAjustes((prev) => ({ ...prev, [clave]: valor }));
+  }, []);
+
+  /** Todos los datos de la usuaria en un texto JSON legible (derecho de acceso y portabilidad). */
+  const exportarDatos = useCallback(async () => {
+    const db = await bd();
+    const datos = {
+      exportadoEl: new Date().toISOString(),
+      habitos: await db.getAllAsync('SELECT * FROM habitos ORDER BY orden, id'),
+      metas: await db.getAllAsync('SELECT * FROM metas ORDER BY habito_id, desde'),
+      registros: await db.getAllAsync('SELECT * FROM registros ORDER BY habito_id, fecha'),
+      ajustes: await db.getAllAsync('SELECT * FROM ajustes'),
+    };
+    return JSON.stringify(datos, null, 2);
+  }, []);
+
+  /** Derecho de supresión: borra todo, también el consentimiento y el recordatorio. */
+  const borrarTodo = useCallback(async () => {
+    const db = await bd();
+    await db.execAsync('DELETE FROM registros; DELETE FROM metas; DELETE FROM habitos; DELETE FROM ajustes;');
+    await cancelarRecordatorio();
+    await cargar();
+  }, [cargar]);
+
   const valor = useMemo(
-    () => ({ cargado, hoy, habitos, registros, setValor, borrarValor, guardarHabito, eliminarHabito }),
-    [cargado, hoy, habitos, registros, setValor, borrarValor, guardarHabito, eliminarHabito],
+    () => ({ cargado, hoy, habitos, registros, setValor, borrarValor, guardarHabito, eliminarHabito, ajustes, setAjuste, exportarDatos, borrarTodo }),
+    [cargado, hoy, habitos, registros, setValor, borrarValor, guardarHabito, eliminarHabito, ajustes, setAjuste, exportarDatos, borrarTodo],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
