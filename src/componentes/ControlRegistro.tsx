@@ -8,8 +8,8 @@ function BotonSiNo({ texto, onPress, activo }: { texto: string; onPress: () => v
   return (
     <Pressable
       onPress={onPress}
-      style={{ minWidth: 64, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, backgroundColor: activo ? colores.tinta : colores.almendra }}>
-      <Texto variante="medio" style={{ fontSize: 17, color: activo ? colores.fondo : colores.tinta }}>{texto}</Texto>
+      style={{ minWidth: 64, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, backgroundColor: activo ? colores.boton : colores.almendra }}>
+      <Texto variante="medio" style={{ fontSize: 17, color: colores.tinta }}>{texto}</Texto>
     </Pressable>
   );
 }

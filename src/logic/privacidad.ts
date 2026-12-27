@@ -1,5 +1,5 @@
 /** Versión del texto de consentimiento: si cambia, se vuelve a pedir. */
-export const VERSION_CONSENTIMIENTO = '2026-12-borrador';
+export const VERSION_CONSENTIMIENTO = '2026-12-borrador-2';
 
 export const TEXTO_POLITICA: { titulo: string; texto: string }[] = [
   {
@@ -14,7 +14,7 @@ export const TEXTO_POLITICA: { titulo: string; texto: string }[] = [
   {
     titulo: 'Qué datos se guardan',
     texto:
-      'Los hábitos que tú creas (nombre, tipo, meta), lo que registras cada día (por ejemplo, cuántos cigarrillos o vasos de agua) y tus ajustes. Estos datos pueden revelar información sobre tu salud, que la ley trata como una categoría especial. No se piden nombre real, peso, calorías ni ubicación.',
+      'Los hábitos que tú creas (nombre, tipo, meta), lo que registras cada día (por ejemplo, cuántos cigarrillos o vasos de agua), el nombre o apodo con el que quieres que te saludemos (opcional) y tus ajustes. Estos datos pueden revelar información sobre tu salud, que la ley trata como una categoría especial. No se piden apellidos, peso, calorías ni ubicación; el nombre puede ser un apodo.',
   },
   {
     titulo: 'Dónde se guardan',

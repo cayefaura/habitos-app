@@ -8,7 +8,7 @@ import { useDatos } from '../datos/almacen';
 import { nivelEnFecha, nivelGeneralEnFecha, resumir } from '../logic/calendario';
 import { NOMBRES_MES, crearFecha, fechaLarga, diasDelMes, huecosInicio, mesAnterior, mesSiguiente } from '../logic/fechas';
 import { Nivel } from '../logic/habitos';
-import { colorNivel, colores, marcaNivel } from '../tema';
+import { colorNivel, colores, marcaNivel, velo } from '../tema';
 
 const CABECERA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
@@ -46,7 +46,7 @@ export default function Calendario() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colores.fondo }}>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
-        <Texto variante="titulo" style={{ fontSize: 44 }}>Calendario</Texto>
+        <Texto variante="titulo" style={{ fontSize: 40 }}>Calendario</Texto>
 
         {habitos.length === 0 && (
           <Texto style={{ color: colores.tintaSuave, lineHeight: 22 }}>
@@ -129,7 +129,7 @@ export default function Calendario() {
               { v: actual.resumen.rachas.total, t: `${actual.habito.periodo === 'semana' ? 'semanas' : 'días'} buenos` },
             ].map((s) => (
               <View key={s.t} style={{ flex: 1, backgroundColor: colores.tarjeta, borderRadius: 16, borderWidth: 1, borderColor: colores.borde, padding: 12, alignItems: 'center' }}>
-                <Texto variante="titulo" style={{ fontSize: 34 }}>{s.v}</Texto>
+                <Texto variante="medio" style={{ fontSize: 28 }}>{s.v}</Texto>
                 <Texto style={{ color: colores.tintaSuave, fontSize: 12, textAlign: 'center' }}>{s.t}</Texto>
               </View>
             ))}
@@ -138,7 +138,7 @@ export default function Calendario() {
       </ScrollView>
 
       <Modal visible={diaAbierto !== null} animationType="slide" transparent onRequestClose={() => setDiaAbierto(null)}>
-        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(46,59,43,0.35)' }}>
+        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: velo }}>
           <View style={{ backgroundColor: colores.fondo, borderTopLeftRadius: 28, borderTopRightRadius: 28, maxHeight: '88%', paddingTop: 20 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 8 }}>
               <Texto variante="titulo" style={{ fontSize: 26, flexShrink: 1 }}>{diaAbierto ? fechaLarga(diaAbierto) : ''}</Texto>

@@ -175,8 +175,8 @@ export default function Editar() {
           <Pressable
             onPress={guardar}
             disabled={!valido || guardando}
-            style={{ height: 54, borderRadius: 27, backgroundColor: colores.tinta, alignItems: 'center', justifyContent: 'center', opacity: !valido || guardando ? 0.4 : 1 }}>
-            <Texto variante="medio" style={{ color: colores.fondo, fontSize: 17 }}>Guardar</Texto>
+            style={{ height: 54, borderRadius: 27, backgroundColor: colores.boton, alignItems: 'center', justifyContent: 'center', opacity: !valido || guardando ? 0.4 : 1 }}>
+            <Texto variante="medio" style={{ color: colores.textoBoton, fontSize: 17 }}>Guardar</Texto>
           </Pressable>
 
           {existente && (

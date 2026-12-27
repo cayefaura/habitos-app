@@ -1,9 +1,9 @@
-import React from 'react';
-import { Pressable, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, View } from 'react-native';
 import { HabitoApp } from '../datos/almacen';
 import { resumir } from '../logic/calendario';
 import { metaVigente } from '../logic/habitos';
-import { colores } from '../tema';
+import { colores, sombra } from '../tema';
 import { ChipNivel } from './ChipNivel';
 import { ControlRegistro } from './ControlRegistro';
 import { Texto } from './Texto';
@@ -26,6 +26,18 @@ export function TarjetaHabito({ habito, registros, hoy, onCambiar, onEditar }: P
   const cada = semanal ? 'por semana' : 'al día';
   const u = habito.unidad ? ` ${habito.unidad}` : '';
 
+  // Pequeño "pop" cuando cambia el color del hábito (al registrar o corregir un valor).
+  const [escala] = useState(() => new Animated.Value(1));
+  const nivelAnterior = useRef(resumen.nivelActual);
+  useEffect(() => {
+    if (nivelAnterior.current === resumen.nivelActual) return;
+    nivelAnterior.current = resumen.nivelActual;
+    Animated.sequence([
+      Animated.timing(escala, { toValue: 1.025, duration: 130, useNativeDriver: true }),
+      Animated.spring(escala, { toValue: 1, friction: 5, useNativeDriver: true }),
+    ]).start();
+  }, [resumen.nivelActual, escala]);
+
   const textoMeta = !meta
     ? ''
     : habito.tipo === 'evitar'
@@ -33,7 +45,7 @@ export function TarjetaHabito({ habito, registros, hoy, onCambiar, onEditar }: P
       : `Meta: ${meta.meta}${u} ${cada}`;
 
   return (
-    <View style={{ backgroundColor: colores.tarjeta, borderRadius: 20, borderWidth: 1, borderColor: colores.borde, padding: 18, gap: 12 }}>
+    <Animated.View style={[{ backgroundColor: colores.tarjeta, borderRadius: 20, borderWidth: 1, borderColor: colores.borde, padding: 18, gap: 12, transform: [{ scale: escala }] }, sombra]}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
         <Texto variante="titulo" style={{ fontSize: 28, flexShrink: 1 }}>{habito.nombre}</Texto>
         <ChipNivel nivel={resumen.nivelActual} enCurso={ultima?.enCurso} />
@@ -56,6 +68,6 @@ export function TarjetaHabito({ habito, registros, hoy, onCambiar, onEditar }: P
       <Pressable onPress={onEditar} hitSlop={10} style={{ alignSelf: 'flex-start' }}>
         <Texto variante="medio" style={{ color: colores.acento, fontSize: 13 }}>✎ Editar meta</Texto>
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }

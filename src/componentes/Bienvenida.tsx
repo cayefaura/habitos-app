@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDatos } from '../datos/almacen';
 import { VERSION_CONSENTIMIENTO } from '../logic/privacidad';
-import { colores } from '../tema';
+import { limpiarNombre } from '../logic/saludo';
+import { colores, fuentes, paleta } from '../tema';
+import { Logo } from './Logo';
 import { PoliticaPrivacidad } from './PoliticaPrivacidad';
 import { Texto } from './Texto';
 
@@ -24,6 +26,8 @@ export function Bienvenida() {
   const [acepto, setAcepto] = useState(false);
   const [edad, setEdad] = useState(false);
   const [verPolitica, setVerPolitica] = useState(false);
+  const [nombre, setNombre] = useState('');
+  const insets = useSafeAreaInsets();
 
   const pendiente = cargado && ajustes.consentimiento_version !== VERSION_CONSENTIMIENTO;
   const puede = acepto && edad;
@@ -33,14 +37,18 @@ export function Bienvenida() {
     await setAjuste('consentimiento_fecha', new Date().toISOString());
     await setAjuste('consentimiento_version', VERSION_CONSENTIMIENTO);
     await setAjuste('edad_16', '1');
+    await setAjuste('nombre', limpiarNombre(nombre));
   };
 
   return (
     <Modal visible={pendiente} animationType="fade" onRequestClose={() => {}}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: colores.fondo }}>
-        <ScrollView contentContainerStyle={{ padding: 24, gap: 20 }}>
-          <Texto variante="titulo" style={{ fontSize: 46, marginTop: 12 }}>Bienvenida</Texto>
-          <Texto style={{ fontSize: 17, lineHeight: 26 }}>
+      <View style={{ flex: 1, backgroundColor: colores.fondo }}>
+        <View style={{ backgroundColor: paleta.moss, paddingTop: insets.top + 28, paddingBottom: 36, alignItems: 'center', borderBottomLeftRadius: 40, borderBottomRightRadius: 40 }}>
+          <Logo tono="claro" tamano={64} expandido />
+        </View>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24, gap: 20 }}>
+          <Texto variante="titulo" style={{ fontSize: 40 }}>Bienvenida</Texto>
+          <Texto variante="frase" style={{ fontSize: 22, lineHeight: 29 }}>
             Aquí vas a anotar tus hábitos a tu ritmo, ver tus rachas y recibir mensajes de ánimo. Sin juicios.
           </Texto>
 
@@ -57,6 +65,21 @@ export function Bienvenida() {
             </Pressable>
           </View>
 
+          <View style={{ gap: 8 }}>
+            <Texto variante="medio">¿Cómo quieres que te llame? (opcional)</Texto>
+            <TextInput
+              value={nombre}
+              onChangeText={setNombre}
+              placeholder="Tu nombre o un apodo"
+              placeholderTextColor={colores.tintaSuave}
+              maxLength={20}
+              autoCapitalize="words"
+              autoCorrect={false}
+              returnKeyType="done"
+              style={{ height: 50, borderRadius: 16, borderWidth: 1, borderColor: colores.borde, backgroundColor: colores.tarjeta, paddingHorizontal: 16, fontSize: 16, fontFamily: fuentes.cuerpo, color: colores.tinta }}
+            />
+          </View>
+
           <Casilla marcada={acepto} onPress={() => setAcepto(!acepto)}>
             <Texto style={{ lineHeight: 22 }}>Acepto que la app guarde en mi teléfono los hábitos y registros que yo introduzca.</Texto>
           </Casilla>
@@ -67,15 +90,15 @@ export function Bienvenida() {
           <Pressable
             onPress={continuar}
             disabled={!puede}
-            style={{ height: 54, borderRadius: 27, backgroundColor: colores.tinta, alignItems: 'center', justifyContent: 'center', opacity: puede ? 1 : 0.4 }}>
-            <Texto variante="medio" style={{ color: colores.fondo, fontSize: 17 }}>Empezar</Texto>
+            style={{ height: 54, borderRadius: 27, backgroundColor: colores.boton, alignItems: 'center', justifyContent: 'center', opacity: puede ? 1 : 0.4 }}>
+            <Texto variante="medio" style={{ color: colores.textoBoton, fontSize: 17 }}>Empezar</Texto>
           </Pressable>
 
           <Texto style={{ color: colores.tintaSuave, fontSize: 12, lineHeight: 18 }}>
             Esta app no da consejo médico. Si necesitas ayuda con el tabaco o el alcohol, habla con un profesional sanitario.
           </Texto>
         </ScrollView>
-      </SafeAreaView>
+      </View>
       <PoliticaPrivacidad visible={verPolitica} onCerrar={() => setVerPolitica(false)} />
     </Modal>
   );

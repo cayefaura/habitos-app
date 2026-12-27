@@ -1,11 +1,13 @@
-﻿import React from 'react';
+import React from 'react';
 import { Text, TextProps } from 'react-native';
 import { colores, fuentes } from '../tema';
 
-type Variante = 'titulo' | 'cuerpo' | 'medio' | 'negrita';
+type Variante = 'titulo' | 'frase' | 'marca' | 'cuerpo' | 'medio' | 'negrita';
 
 const FAMILIA: Record<Variante, string> = {
   titulo: fuentes.titulo,
+  frase: fuentes.frase,
+  marca: fuentes.marca,
   cuerpo: fuentes.cuerpo,
   medio: fuentes.medio,
   negrita: fuentes.negrita,
@@ -18,7 +20,7 @@ export function Texto({ variante = 'cuerpo', style, ...resto }: TextProps & { va
       {...resto}
       style={[
         { fontFamily: FAMILIA[variante], color: colores.tinta, fontSize: 15 },
-        variante === 'titulo' ? { fontVariant: ['lining-nums'] } : null,
+        variante === 'titulo' || variante === 'frase' || variante === 'marca' ? { fontVariant: ['lining-nums'] } : null,
         style,
       ]}
     />

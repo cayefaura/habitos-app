@@ -35,7 +35,7 @@ export function Contador({ valor, onCambiar, minimo = 0, maximo = 999 }: { valor
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
       {boton('−', valor - 1, valor <= minimo)}
-      <Texto variante="titulo" style={{ fontSize: 34, minWidth: 48, textAlign: 'center' }}>{valor}</Texto>
+      <Texto variante="medio" style={{ fontSize: 30, minWidth: 48, textAlign: 'center' }}>{valor}</Texto>
       {boton('+', valor + 1, valor >= maximo)}
     </View>
   );

@@ -1,32 +1,38 @@
 import {
-  CormorantGaramond_600SemiBold,
-  CormorantGaramond_700Bold,
+  CormorantGaramond_400Regular,
+  CormorantGaramond_400Regular_Italic,
+  CormorantGaramond_500Medium,
 } from '@expo-google-fonts/cormorant-garamond';
 import { DMSans_400Regular, DMSans_500Medium, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
 import { Tabs } from 'expo-router';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect } from 'react';
+import { View } from 'react-native';
 import { ProveedorDatos } from '../datos/almacen';
 import { Bienvenida } from '../componentes/Bienvenida';
+import { IconoTab } from '../componentes/IconoTab';
 import { Texto } from '../componentes/Texto';
 import { colores } from '../tema';
 
 SplashScreen.preventAutoHideAsync();
 
-const etiqueta = (texto: string) =>
-  function Etiqueta({ focused }: { focused: boolean }) {
+const pestana = (icono: 'hoy' | 'calendario' | 'ajustes', texto: string) =>
+  function Pestana({ focused }: { focused: boolean }) {
+    const color = focused ? colores.tinta : colores.tintaSuave;
     return (
-      <Texto variante={focused ? 'negrita' : 'medio'} style={{ fontSize: 14, color: focused ? colores.tinta : colores.tintaSuave }}>
-        {texto}
-      </Texto>
+      <View style={{ alignItems: 'center', gap: 4, width: 90 }}>
+        <IconoTab tipo={icono} color={color} />
+        <Texto variante={focused ? 'medio' : 'cuerpo'} style={{ fontSize: 11, letterSpacing: 0.4, color }}>{texto}</Texto>
+      </View>
     );
   };
 
 export default function Layout() {
   const [fuentesListas, errorFuentes] = useFonts({
-    CormorantGaramond_600SemiBold,
-    CormorantGaramond_700Bold,
+    CormorantGaramond_400Regular,
+    CormorantGaramond_400Regular_Italic,
+    CormorantGaramond_500Medium,
     DMSans_400Regular,
     DMSans_500Medium,
     DMSans_700Bold,
@@ -43,12 +49,12 @@ export default function Layout() {
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarStyle: { backgroundColor: colores.tarjeta, borderTopColor: colores.borde },
+          tabBarStyle: { backgroundColor: colores.fondo, borderTopColor: colores.borde, borderTopWidth: 1, height: 68, paddingTop: 10, elevation: 0 },
           tabBarShowLabel: false,
         }}>
-        <Tabs.Screen name="index" options={{ tabBarIcon: etiqueta('Hoy') }} />
-        <Tabs.Screen name="calendario" options={{ tabBarIcon: etiqueta('Calendario') }} />
-        <Tabs.Screen name="ajustes" options={{ tabBarIcon: etiqueta('Ajustes') }} />
+        <Tabs.Screen name="index" options={{ tabBarIcon: pestana('hoy', 'Hoy') }} />
+        <Tabs.Screen name="calendario" options={{ tabBarIcon: pestana('calendario', 'Calendario') }} />
+        <Tabs.Screen name="ajustes" options={{ tabBarIcon: pestana('ajustes', 'Ajustes') }} />
         <Tabs.Screen name="editar" options={{ href: null, tabBarStyle: { display: 'none' } }} />
       </Tabs>
       <Bienvenida />

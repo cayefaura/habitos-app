@@ -1,21 +1,26 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, Switch, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, Switch, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Aparece } from '../componentes/Aparece';
+import { Logo } from '../componentes/Logo';
 import { Contador, Segmentado } from '../componentes/Controles';
 import { PoliticaPrivacidad } from '../componentes/PoliticaPrivacidad';
 import { Texto } from '../componentes/Texto';
 import { useDatos } from '../datos/almacen';
 import { cancelarRecordatorio, programarRecordatorio } from '../datos/recordatorio';
-import { colores } from '../tema';
+import { limpiarNombre } from '../logic/saludo';
+import { colores, fuentes, sombra } from '../tema';
 
 const dos = (n: number) => String(n).padStart(2, '0');
 
-function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+function Seccion({ titulo, orden, children }: { titulo: string; orden: number; children: React.ReactNode }) {
   return (
-    <View style={{ backgroundColor: colores.tarjeta, borderRadius: 20, borderWidth: 1, borderColor: colores.borde, padding: 18, gap: 14 }}>
-      <Texto variante="titulo" style={{ fontSize: 26 }}>{titulo}</Texto>
-      {children}
-    </View>
+    <Aparece orden={orden}>
+      <View style={[{ backgroundColor: colores.tarjeta, borderRadius: 20, borderWidth: 1, borderColor: colores.borde, padding: 18, gap: 14 }, sombra]}>
+        <Texto variante="titulo" style={{ fontSize: 26 }}>{titulo}</Texto>
+        {children}
+      </View>
+    </Aparece>
   );
 }
 
@@ -75,10 +80,27 @@ export default function Ajustes() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colores.fondo }}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
-        <Texto variante="titulo" style={{ fontSize: 44 }}>Ajustes</Texto>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 20, gap: 16 }}>
+        <Texto variante="titulo" style={{ fontSize: 40 }}>Ajustes</Texto>
 
-        <Seccion titulo="Recordatorio diario">
+        <Seccion titulo="Tu nombre" orden={0}>
+          <Texto style={{ color: colores.tintaSuave, lineHeight: 21 }}>
+            Así te saludo en la pantalla de inicio. Puede ser un apodo y es opcional.
+          </Texto>
+          <TextInput
+            defaultValue={ajustes.nombre ?? ''}
+            onEndEditing={(e) => setAjuste('nombre', limpiarNombre(e.nativeEvent.text))}
+            placeholder="Tu nombre o un apodo"
+            placeholderTextColor={colores.tintaSuave}
+            maxLength={20}
+            autoCapitalize="words"
+            autoCorrect={false}
+            returnKeyType="done"
+            style={{ height: 50, borderRadius: 16, borderWidth: 1, borderColor: colores.borde, backgroundColor: colores.fondo, paddingHorizontal: 16, fontSize: 16, fontFamily: fuentes.cuerpo, color: colores.tinta }}
+          />
+        </Seccion>
+
+        <Seccion titulo="Recordatorio diario" orden={1}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Texto style={{ flexShrink: 1 }}>Avisarme cada día a las {dos(h)}:{dos(m)}</Texto>
             <Switch value={activo} onValueChange={alternar} trackColor={{ true: colores.tinta, false: colores.borde }} />
@@ -93,7 +115,7 @@ export default function Ajustes() {
           <Texto style={{ color: colores.tintaSuave, fontSize: 12 }}>El aviso lo genera tu propio teléfono. No pasa por ningún servidor.</Texto>
         </Seccion>
 
-        <Seccion titulo="Tus datos">
+        <Seccion titulo="Tus datos" orden={2}>
           <Texto style={{ color: colores.tintaSuave, lineHeight: 21 }}>
             Todo se guarda solo en este teléfono. Puedes llevarte una copia o borrarlo todo.
           </Texto>
@@ -101,7 +123,7 @@ export default function Ajustes() {
           <Boton texto="Borrar todos mis datos" onPress={borrar} peligro />
         </Seccion>
 
-        <Seccion titulo="Privacidad">
+        <Seccion titulo="Privacidad" orden={3}>
           <Boton texto="Leer la política de privacidad" onPress={() => setPolitica(true)} />
           {ajustes.consentimiento_fecha && (
             <Texto style={{ color: colores.tintaSuave, fontSize: 12 }}>
@@ -109,6 +131,11 @@ export default function Ajustes() {
             </Texto>
           )}
         </Seccion>
+
+        <View style={{ alignItems: 'center', paddingVertical: 24, gap: 10 }}>
+          <Logo tamano={40} expandido />
+          <Texto style={{ color: colores.tintaSuave, fontSize: 12 }}>Versión de prueba</Texto>
+        </View>
       </ScrollView>
       <PoliticaPrivacidad visible={politica} onCerrar={() => setPolitica(false)} />
     </SafeAreaView>
