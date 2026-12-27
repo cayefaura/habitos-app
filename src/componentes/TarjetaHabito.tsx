@@ -5,7 +5,7 @@ import { resumir } from '../logic/calendario';
 import { metaVigente } from '../logic/habitos';
 import { colores } from '../tema';
 import { ChipNivel } from './ChipNivel';
-import { Contador } from './Controles';
+import { ControlRegistro } from './ControlRegistro';
 import { Texto } from './Texto';
 
 interface Props {
@@ -14,16 +14,6 @@ interface Props {
   hoy: string;
   onCambiar: (valor: number) => void;
   onEditar: () => void;
-}
-
-function BotonSiNo({ texto, onPress, activo }: { texto: string; onPress: () => void; activo: boolean }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={{ minWidth: 64, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, backgroundColor: activo ? colores.tinta : colores.almendra }}>
-      <Texto variante="medio" style={{ fontSize: 17, color: activo ? colores.fondo : colores.tinta }}>{texto}</Texto>
-    </Pressable>
-  );
 }
 
 export function TarjetaHabito({ habito, registros, hoy, onCambiar, onEditar }: Props) {
@@ -51,14 +41,7 @@ export function TarjetaHabito({ habito, registros, hoy, onCambiar, onEditar }: P
 
       <Texto style={{ color: colores.tintaSuave, fontSize: 13 }}>{textoMeta}</Texto>
 
-      {habito.control === 'contador' ? (
-        <Contador valor={valorHoy ?? 0} onCambiar={onCambiar} />
-      ) : (
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          <BotonSiNo texto="Sí" onPress={() => onCambiar(1)} activo={valorHoy === 1} />
-          <BotonSiNo texto="No" onPress={() => onCambiar(0)} activo={valorHoy === 0} />
-        </View>
-      )}
+      <ControlRegistro control={habito.control} valor={valorHoy} onCambiar={onCambiar} />
 
       {semanal && meta && (
         <Texto style={{ fontSize: 14 }}>Esta semana: {ultima?.enCurso ? (ultima.valor ?? 0) : 0} de {meta.meta}</Texto>

@@ -31,6 +31,7 @@ interface Almacen {
   habitos: HabitoApp[];
   registros: Registros;
   setValor: (habitoId: string, fecha: string, valor: number) => Promise<void>;
+  borrarValor: (habitoId: string, fecha: string) => Promise<void>;
   guardarHabito: (datos: DatosHabito) => Promise<void>;
   eliminarHabito: (id: string) => Promise<void>;
 }
@@ -88,6 +89,15 @@ export function ProveedorDatos({ children }: { children: React.ReactNode }) {
     setRegistros((prev) => ({ ...prev, [habitoId]: { ...prev[habitoId], [fecha]: v } }));
   }, []);
 
+  const borrarValor = useCallback(async (habitoId: string, fecha: string) => {
+    const db = await bd();
+    await db.runAsync('DELETE FROM registros WHERE habito_id = ? AND fecha = ?', habitoId, fecha);
+    setRegistros((prev) => {
+      const { [fecha]: _quitado, ...resto } = prev[habitoId] ?? {};
+      return { ...prev, [habitoId]: resto };
+    });
+  }, []);
+
   const guardarHabito = useCallback(
     async (d: DatosHabito) => {
       const db = await bd();
@@ -132,8 +142,8 @@ export function ProveedorDatos({ children }: { children: React.ReactNode }) {
   );
 
   const valor = useMemo(
-    () => ({ cargado, hoy, habitos, registros, setValor, guardarHabito, eliminarHabito }),
-    [cargado, hoy, habitos, registros, setValor, guardarHabito, eliminarHabito],
+    () => ({ cargado, hoy, habitos, registros, setValor, borrarValor, guardarHabito, eliminarHabito }),
+    [cargado, hoy, habitos, registros, setValor, borrarValor, guardarHabito, eliminarHabito],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
